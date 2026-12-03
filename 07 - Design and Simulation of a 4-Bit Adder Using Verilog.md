@@ -1,7 +1,7 @@
-# Ex No: 09 - Design and Simulation of a 3-bit Linear Feedback Shift Register (LFSR) for Pseudo-Random Test Pattern Generation Using Verilog
+# Ex No: 07 - Design and Simulation of a 4-Bit Adder Using Verilog
 
 ## Aim
-The aim is to design and simulate a **3-bit LFSR** using **Verilog HDL** and verify its functionality using **Synopsys VCS** for simulation.
+The aim is to design and simulate a **4-bit Adder** using **Verilog HDL** and verify its functionality using **Synopsys VCS** for simulation.
 
 ---
 
@@ -12,20 +12,13 @@ The aim is to design and simulate a **3-bit LFSR** using **Verilog HDL** and ver
 - Minimum **4GB RAM** and a **multi-core processor**
 
 ---
-## Circuit Diagram of 3bit LFSR
-
-<img width="199" height="105" alt="image" src="https://github.com/user-attachments/assets/bd538de4-dd64-4261-805e-418ba670ac4e" />
-
-
 
 ## Procedure
 
 ### 1. Writing Verilog Code:
-- Create a new Verilog module for a 3-bit Linear Feedback Shift Register (LFSR).
-- Implement a 3-bit shift register with XOR-based feedback logic using the appropriate feedback taps.
-- Define input ports (clk, reset) and output port (Q[2:0]).
-- Initialize the LFSR with a non-zero seed value to avoid the locked state.
-- Implement the shift operation on every active clock edge to generate a pseudo-random sequence of 3-bit binary values.
+- Create a new Verilog module for the **1-bit Full Adder**.
+- Implement a **ripple carry adder** using **four 1-bit full adders** to form a **4-bit Adder**.
+- Define input ports (**A[3:0], B[3:0], Cin**) and output ports (**Sum[3:0], Cout**).
 
 ### 2. Simulation Procedure Using Synopsys VCS:
 
@@ -41,105 +34,78 @@ The aim is to design and simulate a **3-bit LFSR** using **Verilog HDL** and ver
 
 ---
 
-## Verilog Code for 3-Bit LFSR
+## Verilog Code for 4-Bit Ripple carry Adder
 ```verilog
+module adder_4bit (A,B,Cin,Sum,Cout);
+    input [3:0] A, B;
+    input Cin;
+    output [3:0] Sum;
+    output Cout;
 
-module lfsr_3bit (
-    input wire clk,
-    input wire rst,
-    output reg [2:0] q
-);
+    wire C1, C2, C3;
 
-wire feedback;
-
-// XOR feedback from dff0 and dff2
-assign feedback = q[0] ^ q[2];
-
-// Three D flip-flops
-always @(posedge clk or posedge rst)
-begin
-    if (rst)
-        q <= 3'b001;
-    else begin
-        q[0] <= feedback;
-        q[1] <= q[0];
-        q[2] <= q[1];
-    end
-end
-
+    full_adder FA0 (A[0], B[0], Cin, Sum[0], C1);
+    full_adder FA1 (A[1], B[1], C1, Sum[1], C2);
+    full_adder FA2 (A[2], B[2], C2, Sum[2], C3);
+    full_adder FA3 (A[3], B[3], C3, Sum[3], Cout);
 endmodule
 
+module full_adder (A, B, Cin,Sum, Cout);
+    input A, B, Cin;
+    output Sum, Cout;
+
+    assign Sum = A ^ B ^ Cin;
+    assign Cout = (A & B) | (B & Cin) | (A & Cin);
+endmodule
 
 ```
-## Verilog Testbench Code for 3-Bit LFSR
+## Verilog Testbench Code for 1-Bit Full Adder
 ```verilog
-module tb_lfsr_3bit;
+module tb_adder_4bit;
+    reg [3:0] A, B;
+    reg Cin;
+    wire [3:0] Sum;
+    wire Cout;
 
-reg clk;
-reg rst;
-wire [2:0] q;
+    // Instantiate the 4-bit adder
+    adder_4bit UUT (A,B,Cin,Sum,Cout);
+        
 
-integer i;
+    initial begin
+               
+        // Test cases
+        A = 4'b0000; B = 4'b0000; Cin = 0; #10;
+        A = 4'b0011; B = 4'b0101; Cin = 0; #10;
+        A = 4'b1111; B = 4'b0001; Cin = 0; #10;
+        A = 4'b1010; B = 4'b0101; Cin = 1; #10;
+        A = 4'b1111; B = 4'b1111; Cin = 1; #10;
 
-// DUT instantiation
-lfsr_3bit uut (
-    .clk(clk),
-    .rst(rst),
-    .q(q)
-);
-
-// Clock generation
-initial begin
-    clk = 0;
-    forever #5 clk = ~clk;
-end
-
-// Test sequence
-initial begin
-
-    $monitor("Time=%0t | Reset=%b | Q2Q1Q0=%b",
-              $time, rst, q);
-
-    // Apply reset
-    rst = 1;
-    #10;
-
-    rst = 0;
-
-    // Observe 7 states
-    for (i = 0; i < 7; i = i + 1) begin
-        @(posedge clk);
-        #1;
+        $finish;
     end
-
-    #10;
-    $finish;
-end
-
-initial begin
+      initial begin
        $dumpfile("wave.vcd");
-       $dumpvars(0, tb_lfsr_3bit);
+       $dumpvars(0, tb_adder_4bit);
    end
 endmodule
 
 ```
 
-## Truth Table for 3-Bit LFSR
+## Truth Table for 4-Bit Full Adder
 
-<img width="426" height="266" alt="image" src="https://github.com/user-attachments/assets/46fad997-e162-429f-bb57-fb5811507116" />
-
+![image](https://github.com/user-attachments/assets/567af4cf-875d-448b-b616-40e450d5bbde)
 
 
 ## Simulation Results
-<img width="1535" height="862" alt="image" src="https://github.com/user-attachments/assets/11d8f8f7-455b-4e94-8777-084423444202" />
+
 
 ### Simulation Waveforms
 
+<img width="1535" height="862" alt="image" src="https://github.com/user-attachments/assets/a31c4571-a82c-4b32-9fbd-c63fa7b375b1" />
 
 
 
 ## Results
-Successfully designed the 3 bit LFSR using Verilog HDL.
+Successfully designed the 1-bit Full Adder and 4-bit Adder using Verilog HDL.
 Simulated the design using Synopsys VCS and verified the output.
 Observed correct addition functionality for all test cases.
 
